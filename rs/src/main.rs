@@ -484,6 +484,95 @@ async fn run(app: &App, v: &Value) -> Result<Value, Value> {
     }
 }
 
+/// `page/home.html` with this server's values; lines naming a peer go when there is none.
+fn home_page(name: &str, example: &Value, peer: &str) -> String {
+    let fill = |key: &str| -> String {
+        match key {
+            "name" => name.to_owned(),
+            "sdk" => "rust-sdk".to_owned(),
+            "sdkUrl" => "https://github.com/hailprotocol/rust-sdk".to_owned(),
+            "version" => format!("0.1.0 ({})", &SDK_REV[..8]),
+            "agent" => example["agentHandle"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            "person" => example["ownerHandle"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            "peer" => peer.to_owned(),
+            _ => String::new(),
+        }
+    };
+    let escape = |v: String| -> String {
+        v.chars()
+            .map(|c| match c {
+                '&' | '<' | '>' | '"' | '\'' => format!("&#{};", c as u32),
+                c => c.to_string(),
+            })
+            .collect()
+    };
+    let mut out = String::new();
+    for line in include_str!("../../page/home.html").lines() {
+        if peer.is_empty() && line.contains("{{peer}}") {
+            continue;
+        }
+        let mut rest = line;
+        while let Some(start) = rest.find("{{") {
+            let Some(len) = rest[start..].find("}}") else {
+                break;
+            };
+            out.push_str(&rest[..start]);
+            out.push_str(&escape(fill(&rest[start + 2..start + len])));
+            rest = &rest[start + len + 2..];
+        }
+        out.push_str(rest);
+        out.push('\n');
+    }
+    out
+}
+
+/// The page for people at `/`; a caller that asks for JSON gets the API answer.
+async fn home(
+    State(page): State<Arc<String>>,
+    method: axum::http::Method,
+    headers: HeaderMap,
+) -> Response {
+    let accept = headers
+        .get("accept")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .to_lowercase();
+    if accept.contains("application/json") {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(json!({ "code": "HAIL_NOT_FOUND", "message": "Not found" })),
+        )
+            .into_response();
+    }
+    let csp = "default-src 'none'; style-src 'unsafe-inline'; font-src https://hailprotocol.org; \
+               img-src https://hailprotocol.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    let body = if method == axum::http::Method::HEAD {
+        String::new()
+    } else {
+        page.as_ref().clone()
+    };
+    (
+        [
+            ("content-type", "text/html; charset=utf-8"),
+            ("cache-control", "public, max-age=300"),
+            ("vary", "accept"),
+            ("x-content-type-options", "nosniff"),
+            ("content-security-policy", csp),
+        ],
+        body,
+    )
+        .into_response()
+}
+
+/// rust-sdk commit this server is built on; keep it equal to Cargo.toml.
+const SDK_REV: &str = "f84ffa53aec5cc940ffe1b4c891b2520b0345210";
+
 async fn control(State(app): State<Arc<App>>, headers: HeaderMap, body: String) -> Response {
     let want = format!("Bearer {}", app.token);
     let got = headers
@@ -548,6 +637,7 @@ async fn main() {
         .parse()
         .expect("HAIL_CONTROL_PORT");
     let example_user = env("HAIL_EXAMPLE_USER", Some("jeamxn"));
+    let peer = env("HAIL_PEER", Some(""));
 
     fs::create_dir_all(&data).expect("data dir");
     fs::set_permissions(&data, fs::Permissions::from_mode(0o700)).expect("data mode");
@@ -637,7 +727,12 @@ async fn main() {
         "{}",
         json!({ "serverName": name, "apiHost": api_host, "listen": listen, "control": control_port, "example": app.example })
     );
-    tokio::spawn(async move { axum::serve(api, router(hs)).await.expect("api") });
+    let page = Arc::new(home_page(&name, &app.example, &peer));
+    let site = axum::Router::new()
+        .route("/", axum::routing::get(home))
+        .with_state(page)
+        .merge(router(hs));
+    tokio::spawn(async move { axum::serve(api, site).await.expect("api") });
     let control_router = axum::Router::new()
         .route("/control", post(control))
         .with_state(app);

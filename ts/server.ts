@@ -54,6 +54,7 @@ const dataDir = env("HAIL_DATA_DIR");
 const [listenHost, listenPort] = env("HAIL_LISTEN", "127.0.0.1:8080").split(":");
 const controlPort = Number(env("HAIL_CONTROL_PORT", "8090"));
 const exampleUser = env("HAIL_EXAMPLE_USER", "jeamxn");
+const peerName = env("HAIL_PEER", "");
 
 mkdirSync(dataDir, { recursive: true, mode: 0o700 });
 
@@ -361,7 +362,50 @@ const control = createServer((req, res) => {
   });
 });
 
-const api = createServer(nodeListener(federationHandler(hs)));
+// ---- the page for people at / ------------------------------------------
+
+const escapeHtml = (v: string): string =>
+  v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** page/home.html with this server's values; lines naming a peer go when there is none. */
+function homePage(): string {
+  const fill: Record<string, string> = {
+    name: serverName,
+    sdk: "typescript-sdk",
+    sdkUrl: "https://github.com/hailprotocol/typescript-sdk",
+    version: "0.2.0",
+    agent: example.agentHandle,
+    person: example.ownerHandle,
+    peer: peerName,
+  };
+  const raw = readFileSync(new URL("../page/home.html", import.meta.url), "utf8")
+    .split("\n")
+    .filter((line) => peerName !== "" || !line.includes("{{peer}}"))
+    .join("\n");
+  return raw.replace(/\{\{(\w+)\}\}/g, (_, k: string) => escapeHtml(fill[k] ?? ""));
+}
+const home = Buffer.from(homePage(), "utf8");
+
+/** True when a GET of / should get the page rather than the API answer. */
+const wantsPage = (method: string | undefined, url: string | undefined, accept: string | undefined) =>
+  (method === "GET" || method === "HEAD") &&
+  (url === "/" || url?.startsWith("/?") === true) &&
+  !(accept ?? "").toLowerCase().includes("application/json");
+
+const federation = nodeListener(federationHandler(hs));
+const api = createServer((req, res) => {
+  if (!wantsPage(req.method, req.url, req.headers.accept)) return federation(req, res);
+  res.writeHead(200, {
+    "content-type": "text/html; charset=utf-8",
+    "content-length": String(home.length),
+    "cache-control": "public, max-age=300",
+    vary: "accept",
+    "x-content-type-options": "nosniff",
+    "content-security-policy":
+      "default-src 'none'; style-src 'unsafe-inline'; font-src https://hailprotocol.org; img-src https://hailprotocol.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  });
+  res.end(req.method === "HEAD" ? undefined : home);
+});
 
 await new Promise<void>((ok) => api.listen(Number(listenPort), listenHost, ok));
 await new Promise<void>((ok) => control.listen(controlPort, "127.0.0.1", ok));

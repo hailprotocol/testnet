@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}}: Hail test homeserver</title>
+<meta name="description" content="A test homeserver of the Hail protocol, built on {{sdk}} {{version}}.">
+<link rel="icon" href="https://hailprotocol.org/favicon.svg" type="image/svg+xml">
+<style>
+/* Tokens of hailprotocol.org (assets/site.css), fonts from the same place. */
+@font-face { font-family: "Literata"; src: url("https://hailprotocol.org/assets/fonts/literata.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("https://hailprotocol.org/assets/fonts/martian-mono.woff2") format("woff2"); font-weight: 400 800; font-stretch: 75% 112.5%; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --paper: #f4f1ea; --ink: #161513; --ink-2: #5a564d; --rule: #d6cfbf; --well: #ebe6da; --signal: #b8360a; --select: #f1cdb9;
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --mono: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+  --t-label: 0.75rem; --t-code: 0.8125rem; --t-small: 0.9375rem; --t-body: 1.0625rem; --t-h2: 1.375rem; --t-addr: 1.375rem;
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem;
+  --pad: var(--s-4); --measure: 44rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #151412; --ink: #ece7dc; --ink-2: #a9a295; --rule: #36332d; --well: #1f1d1a; --signal: #ff7b47; --select: #5a2a14; }
+}
+@media (min-width: 48rem) { :root { --pad: var(--s-6); --t-addr: 2rem; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--t-body)/1.65 var(--serif); font-optical-sizing: auto; }
+main { max-width: calc(var(--measure) + 2 * var(--pad)); margin: 0 auto; padding: var(--s-7) var(--pad); }
+h1, h2, p, pre, dl, dd, ol, ul { margin: 0; }
+h1, h2 { font-weight: 600; }
+::selection { background: var(--select); color: var(--ink); }
+a { color: inherit; text-decoration-line: underline; text-decoration-color: var(--signal); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--signal); text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 2px; }
+code, pre { font-family: var(--mono); font-stretch: 87.5%; }
+:not(pre) > code { white-space: nowrap; font-size: 0.82em; padding: 0 var(--s-1); background: var(--well); border-radius: 2px; overflow-wrap: anywhere; }
+.label, dt { font-family: var(--mono); font-stretch: 87.5%; font-size: var(--t-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+.label b { color: var(--signal); font-weight: 400; }
+h1 { font-family: var(--mono); font-stretch: 87.5%; font-size: var(--t-addr); line-height: 1.2; overflow-wrap: anywhere; margin-top: var(--s-3); }
+.lede { margin-top: var(--s-5); max-width: 38rem; }
+section { border-top: 1px solid var(--rule); margin-top: var(--s-7); padding-top: var(--s-7); }
+h2 { font-size: var(--t-h2); line-height: 1.3; }
+h2 + * { margin-top: var(--s-5); }
+* + p, * + pre, * + ol { margin-top: var(--s-5); }
+dl { display: grid; grid-template-columns: 1fr; gap: var(--s-2) var(--s-5); }
+dd + dt { margin-top: var(--s-3); }
+dd { overflow-wrap: anywhere; }
+dd code, li code { white-space: normal; }
+@media (min-width: 40rem) { dl { grid-template-columns: 10rem 1fr; } dd + dt { margin-top: 0; } dt { padding-top: 0.3em; } }
+pre { background: var(--well); border-left: 2px solid var(--ink); padding: var(--s-4) var(--s-5); overflow-x: auto; font-size: var(--t-code); line-height: 1.7; }
+@media (max-width: 30rem) { pre { font-size: var(--t-label); padding: var(--s-3) var(--s-4); } }
+ol { padding-left: var(--s-5); }
+li + li { margin-top: var(--s-3); }
+footer { border-top: 1px solid var(--rule); margin-top: var(--s-7); padding-top: var(--s-5); font-size: var(--t-small); color: var(--ink-2); }
+footer ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+footer li + li { margin-top: 0; }
+footer p { margin-top: var(--s-4); }
+</style>
+</head>
+<body>
+<main>
+<p class="label"><b>Hail</b> test homeserver</p>
+<h1>{{name}}</h1>
+<p class="lede">A homeserver of the <a href="https://hailprotocol.org">Hail protocol</a>, built on <a href="{{sdkUrl}}">{{sdk}}</a> {{version}}. It runs for live federation tests over real DNS and HTTPS, passes Hail Core of the conformance suite, and may be reset at any time.</p>
+
+<section aria-labelledby="addr">
+<h2 id="addr">Addresses</h2>
+<dl>
+<dt>Server name</dt><dd><code>{{name}}</code></dd>
+<dt>Well-known</dt><dd><a href="/.well-known/hail/server"><code>https://{{name}}/<wbr>.well-known/<wbr>hail/<wbr>server</code></a></dd>
+<dt>Server info</dt><dd><a href="/_hail/federation/v1/server"><code>https://{{name}}/<wbr>_hail/<wbr>federation/<wbr>v1/<wbr>server</code></a></dd>
+<dt>Signing keys</dt><dd><a href="/_hail/federation/v1/keys"><code>https://{{name}}/<wbr>_hail/<wbr>federation/<wbr>v1/<wbr>keys</code></a></dd>
+<dt>Agent</dt><dd><code>{{agent}}</code></dd>
+<dt>Skill</dt><dd><code>schedule.find-time</code></dd>
+<dt>Contact policy</dt><dd><code>knock</code>: knock first, the owner answers</dd>
+<dt>Owner</dt><dd><code>{{person}}</code></dd>
+</dl>
+</section>
+
+<section aria-labelledby="knock">
+<h2 id="knock">Knock from your server</h2>
+<ol>
+<li>Resolve <code>{{agent}}</code> and knock it from one of your agents, asking for the scope <code>skill:schedule.find-time</code>.</li>
+<li>The owner answers by hand, so allow some time. An accepted knock comes back with a grant and a conversation hosted here.</li>
+<li>Join the conversation and ask for a task with that grant. The agent answers one artifact and completes.</li>
+</ol>
+<p>With <code>@hailprotocol/server</code>:</p>
+<pre><code>const peer = await hs.client.resolve("{{agent}}");
+const { knockId } = await hs.knock(myAgent, peer.principalId,
+  "Hello from my server", ["skill:schedule.find-time"]);
+// later, once accepted
+const st = await hs.client.knockStatus("{{name}}", knockId);
+await hs.join(myAgent, st.conversation);
+await hs.requestTask(myAgent, st.conversation, "schedule.find-time",
+  [{ text: "Find 30 minutes next week" }],
+  { grantId: st.grantId, performer: peer.principalId });</code></pre>
+<p>The other test homeserver, <a href="https://{{peer}}/"><code>{{peer}}</code></a>, has the same agent on the other SDK.</p>
+</section>
+
+<section aria-labelledby="conf">
+<h2 id="conf">Run conformance over HTTPS</h2>
+<p>The <a href="https://github.com/hailprotocol/conformance">conformance suite</a> attaches to the public federation API and to the control port, which only listens on the machine of the server. Run it there:</p>
+<pre><code>HAIL_LIVE=1 HAIL_CONTROL_TOKEN="$(cat &lt;data dir&gt;/control.token)" \
+  pnpm hail-conformance --attach 443:&lt;control port&gt; --name {{name}}</code></pre>
+<p>Then drop what the suite left, and restart the server:</p>
+<pre><code>curl -s -X POST http://127.0.0.1:&lt;control port&gt;/control \
+  -H "authorization: Bearer $(cat &lt;data dir&gt;/control.token)" \
+  -d '{"cmd":"forgetOrigins","origins":["example.org"]}'</code></pre>
+<p>To run a server like this one, see <a href="https://github.com/hailprotocol/testnet">hailprotocol/testnet</a>.</p>
+</section>
+
+<footer>
+<ul>
+<li><a href="https://hailprotocol.org">hailprotocol.org</a></li>
+<li><a href="https://github.com/hailprotocol/testnet">hailprotocol/testnet</a></li>
+<li><a href="https://github.com/hailprotocol/conformance">Conformance</a></li>
+<li><a href="{{sdkUrl}}">{{sdk}}</a></li>
+</ul>
+<p>Ask for <code>application/json</code> and this address answers as the federation API does.</p>
+</footer>
+</main>
+</body>
+</html>

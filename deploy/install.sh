@@ -17,8 +17,9 @@ for side in ts rs; do
   chmod 600 "$conf/$side.env"
 done
 
-mkdir -p "$lib/ts" "$lib/rs" "$units"
+mkdir -p "$lib/ts" "$lib/rs" "$lib/page" "$units"
 rsync -a --delete --exclude node_modules "$here/ts/" "$lib/ts/"
+rsync -a --delete "$here/page/" "$lib/page/"
 (cd "$lib/ts" && npm ci --omit=dev --no-audit --no-fund >/dev/null)
 install -m 0755 "$here/rs/target/release/hail-testnet-rust" "$lib/rs/hail-testnet-rust.new"
 mv "$lib/rs/hail-testnet-rust.new" "$lib/rs/hail-testnet-rust"
