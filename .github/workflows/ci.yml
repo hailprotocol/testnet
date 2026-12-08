@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bash scripts/check-text.sh
+      - run: bash scripts/check-names.sh --history
+      - name: typescript server
+        working-directory: ts
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+      - name: rust server
+        working-directory: rs
+        run: |
+          rustup toolchain install
+          cargo fmt --check
+          cargo clippy --release --locked -- -D warnings
+
+  exchange:
+    name: exchange
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rs
+      - name: build
+        run: |
+          (cd ts && npm ci --omit=dev --no-audit --no-fund)
+          (cd rs && rustup toolchain install && cargo build --release --locked)
+      - name: knock, accept and a task, both ways
+        run: bash deploy/local.sh

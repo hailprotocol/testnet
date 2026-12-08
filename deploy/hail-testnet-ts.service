@@ -1,0 +1,19 @@
+[Unit]
+Description=Hail test homeserver (typescript-sdk)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/lib/hail-testnet/ts
+# HAIL_SERVER_NAME, HAIL_API_HOST, HAIL_LISTEN, HAIL_CONTROL_PORT and
+# HAIL_DATA_DIR; see deploy/ts.env.example.
+EnvironmentFile=%h/.config/hail-testnet/ts.env
+Environment=NODE_OPTIONS=--max-old-space-size=256
+ExecStart=/usr/bin/node server.ts
+Restart=always
+RestartSec=3
+MemoryMax=400M
+UMask=0077
+
+[Install]
+WantedBy=default.target

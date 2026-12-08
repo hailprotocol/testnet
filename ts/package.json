@@ -1,0 +1,25 @@
+{
+  "name": "hail-testnet-typescript",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A long running Hail homeserver on @hailprotocol/server, for live federation tests.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hailprotocol/client": "0.2.0",
+    "@hailprotocol/core": "0.2.0",
+    "@hailprotocol/server": "0.2.0",
+    "@hailprotocol/signature": "0.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,18 @@
+[Unit]
+Description=Hail test homeserver (rust-sdk)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/lib/hail-testnet/rs
+# HAIL_SERVER_NAME, HAIL_API_HOST, HAIL_LISTEN, HAIL_CONTROL_PORT and
+# HAIL_DATA_DIR; see deploy/rs.env.example.
+EnvironmentFile=%h/.config/hail-testnet/rs.env
+ExecStart=%h/.local/lib/hail-testnet/rs/hail-testnet-rust
+Restart=always
+RestartSec=3
+MemoryMax=200M
+UMask=0077
+
+[Install]
+WantedBy=default.target
