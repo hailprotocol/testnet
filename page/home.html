@@ -6,6 +6,8 @@
 <title>{{name}}: Hail test homeserver</title>
 <meta name="description" content="A test homeserver of the Hail protocol, built on {{sdk}} {{version}}.">
 <link rel="icon" href="https://hailprotocol.org/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://hailprotocol.org/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://hailprotocol.org/apple-touch-icon.png">
 <style>
 /* Tokens of hailprotocol.org (assets/site.css), fonts from the same place. */
 @font-face { font-family: "Literata"; src: url("https://hailprotocol.org/assets/fonts/literata.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
@@ -36,6 +38,10 @@ code, pre { font-family: var(--mono); font-stretch: 87.5%; }
 :not(pre) > code { white-space: nowrap; font-size: 0.82em; padding: 0 var(--s-1); background: var(--well); border-radius: 2px; overflow-wrap: anywhere; }
 .label, dt { font-family: var(--mono); font-stretch: 87.5%; font-size: var(--t-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
 .label b { color: var(--signal); font-weight: 400; }
+.brand { display: flex; align-items: center; gap: var(--s-3); }
+.mark { height: 1.5rem; aspect-ratio: 64 / 38; flex: none; }
+.mark-a { fill: var(--ink); }
+.mark-b { fill: var(--signal); }
 h1 { font-family: var(--mono); font-stretch: 87.5%; font-size: var(--t-addr); line-height: 1.2; overflow-wrap: anywhere; margin-top: var(--s-3); }
 .lede { margin-top: var(--s-5); max-width: 38rem; }
 section { border-top: 1px solid var(--rule); margin-top: var(--s-7); padding-top: var(--s-7); }
@@ -59,7 +65,7 @@ footer p { margin-top: var(--s-4); }
 </head>
 <body>
 <main>
-<p class="label"><b>Hail</b> test homeserver</p>
+<p class="label brand"><a href="https://hailprotocol.org" aria-label="Hail protocol"><svg class="mark" viewBox="0 13 64 38" aria-hidden="true"><path class="mark-a" d="M1 32A10 10 0 1 1 21 32A10 10 0 1 1 1 32ZM40 32A11.5 11.5 0 1 1 63 32A11.5 11.5 0 1 1 40 32ZM47 32A4.5 4.5 0 1 0 56 32A4.5 4.5 0 1 0 47 32Z"/><path class="mark-b" d="M26.39 14.908A23 23 0 0 1 26.39 49.092A3.5 3.5 0 0 1 21.706 43.89A16 16 0 0 0 21.706 20.11A3.5 3.5 0 0 1 26.39 14.908Z"/></svg></a><span><b>Hail</b> test homeserver</span></p>
 <h1>{{name}}</h1>
 <p class="lede">A homeserver of the <a href="https://hailprotocol.org">Hail protocol</a>, built on <a href="{{sdkUrl}}">{{sdk}}</a> {{version}}. It runs for live federation tests over real DNS and HTTPS, passes Hail Core of the conformance suite, and may be reset at any time.</p>
 
